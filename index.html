@@ -1,759 +1,94 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Политические партии России — карта потоков голосов, 1993–2026</title>
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<title>Партии России 1905–2026 — хронологическая карта</title>
+<meta name="description" content="Интерактивная хронологическая карта политических партий России 1905–2026 в стиле UsefulCharts: полосы власти и оппозиции, кружки процентов выборов, двойной трек правителей.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,900;1,400;1,600;1,700&display=swap" rel="stylesheet">
-<style>
-  /* NT Somic — свободный геометрический гротеск (SIL OFL), кириллица поддерживается.
-     Файлы отдаются с официального GitHub-репозитория через jsDelivr. */
-  @font-face{
-    font-family:'NT Somic'; font-style:normal; font-weight:400; font-display:swap;
-    src:url('https://cdn.jsdelivr.net/gh/nnttttyyppee/nt-somic@main/Fonts/Web/Static/PostScript/NTSomic-Regular.woff2') format('woff2');
-  }
-  @font-face{
-    font-family:'NT Somic'; font-style:normal; font-weight:500; font-display:swap;
-    src:url('https://cdn.jsdelivr.net/gh/nnttttyyppee/nt-somic@main/Fonts/Web/Static/PostScript/NTSomic-Medium.woff2') format('woff2');
-  }
-  @font-face{
-    font-family:'NT Somic'; font-style:normal; font-weight:600; font-display:swap;
-    src:url('https://cdn.jsdelivr.net/gh/nnttttyyppee/nt-somic@main/Fonts/Web/Static/PostScript/NTSomic-Semibold.woff2') format('woff2');
-  }
-  @font-face{
-    font-family:'NT Somic'; font-style:normal; font-weight:700; font-display:swap;
-    src:url('https://cdn.jsdelivr.net/gh/nnttttyyppee/nt-somic@main/Fonts/Web/Static/PostScript/NTSomic-Bold.woff2') format('woff2');
-  }
-  :root{
-    --ink:#2b2620; --ink2:#6b6355; --paper:#F4F1EA; --accent:#a83226;
-  }
-  html{background:var(--paper);}
-  body{
-    font-family:'NT Somic',system-ui,sans-serif; color:var(--ink); background:var(--paper);
-    background-image:
-      radial-gradient(1200px 500px at 20% -10%, rgba(255,255,255,.55), transparent 60%),
-      radial-gradient(900px 600px at 90% 110%, rgba(120,100,60,.08), transparent 60%);
-    background-attachment:fixed;
-  }
-  .serif{font-family:'Playfair Display',serif;}
-  .oswald{font-family:'Playfair Display',serif; font-variant-numeric:lining-nums;}
-  .kicker{letter-spacing:.28em;}
-  .tricolor{height:6px;background:linear-gradient(90deg,#005FA7 0 33.3%,#f2f2f2 33.3% 66.6%,#CC0000 66.6% 100%);}
-  .sheet{
-    background:linear-gradient(180deg,#f8f5ee 0%, #f3efe4 55%, #efe9db 100%);
-    border:1px solid #cfc7b4;
-    box-shadow:0 1px 0 #fff inset, 0 18px 40px -18px rgba(60,48,20,.35), 0 0 0 6px rgba(43,38,32,.02);
-  }
-  .chip{
-    display:inline-flex; align-items:center; gap:.45rem;
-    border:1px solid #c9c0ac; background:#faf7f0;
-    padding:.32rem .6rem; border-radius:2px; cursor:pointer;
-    font-size:.78rem; line-height:1.1; color:var(--ink);
-    transition:all .18s ease; user-select:none;
-  }
-  .chip:hover{transform:translateY(-1px); box-shadow:0 4px 10px -4px rgba(60,48,20,.4); border-color:#2b2620;}
-  .chip.on{background:#2b2620; color:#f4f1ea; border-color:#2b2620;}
-  .chip .sw{width:12px; height:12px; flex:0 0 12px; border-radius:1px; box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);}
-  .hint{
-    display:inline-flex; align-items:center; gap:.4rem; font-size:.74rem; color:var(--ink2);
-  }
-  .hint svg{width:14px;height:14px;stroke-width:1.8;}
-  /* ------- chart elements ------- */
-  .chartEl{transition:opacity .35s ease, filter .35s ease;}
-  .dim{opacity:.12 !important;}
-  .dimLbl{opacity:.06 !important;}
-  .lit{opacity:1 !important;}
-  .litThin{filter:brightness(1.25) saturate(1.15) drop-shadow(0 0 2px rgba(20,16,8,.55));}
-  #tip{
-    position:fixed; z-index:50; pointer-events:none; opacity:0; transform:translateY(4px);
-    transition:opacity .12s ease, transform .12s ease;
-    background:#fffdf6; border:1px solid var(--ink); box-shadow:4px 4px 0 rgba(43,38,32,.22);
-    padding:.55rem .7rem .6rem; max-width:290px; border-radius:2px;
-  }
-  #tip.show{opacity:1; transform:translateY(0);}
-  #tip .th{display:flex;align-items:center;gap:.45rem;font-family:'Playfair Display',serif;font-weight:700;font-size:.95rem;}
-  #tip .tsw{width:11px;height:11px;flex:0 0 11px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);}
-  #tip .ty{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-top:2px;}
-  #tip .tr{font-size:.86rem;margin-top:4px;}
-  #tip .tn{font-size:.74rem;color:var(--ink2);margin-top:4px;line-height:1.35;border-top:1px dashed #c9c0ac;padding-top:4px;}
-  .scrollcue{animation:cue 2.6s ease-in-out infinite;}
-  @keyframes cue{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}
-  ::-webkit-scrollbar{height:10px}
-  ::-webkit-scrollbar-track{background:#e8e2d2}
-  ::-webkit-scrollbar-thumb{background:#b3a888;border:2px solid #e8e2d2;border-radius:6px}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/themes.css">
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/components.css">
+<script type="importmap">
+{ "imports": { "d3": "https://cdn.jsdelivr.net/npm/d3@7/+esm" } }
+</script>
 </head>
-<body class="antialiased">
-
+<body>
 <header class="tricolor"></header>
 
-<div class="max-w-[1680px] mx-auto px-4 sm:px-8 pt-8 pb-4">
-
-  <!-- ===== masthead ===== -->
-  <div class="flex flex-wrap items-end justify-between gap-6 border-b-2 border-[#2b2620] pb-5">
-    <div class="max-w-3xl">
-      <div class="kicker text-[11px] uppercase text-[#a83226] font-bold flex items-center gap-2">
-        <i data-lucide="flag" class="w-3.5 h-3.5"></i> Политическая карта · Инфографика №7
+<div class="page">
+  <!-- ===== Шапка ===== -->
+  <div class="masthead">
+    <div>
+      <div class="kicker">Политическая карта · Инфографика №7 · 1905–2026</div>
+      <h1>Партии России: <span class="blue">хронологическая</span> <span class="red">карта</span></h1>
+      <p>Полосы партий над и под линией власти — от Государственной думы 1906 года до выборов 2026-го.
+        Кружки на вертикалях выборов показывают точный процент голосов. Двойной трек в шапке — главы государства и правительства.</p>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="search" type="text" placeholder="Поиск партии или фамилии…" autocomplete="off">
+        <div id="search-list" class="search-list"></div>
       </div>
-      <h1 class="serif font-bold leading-[1.02] mt-3 text-[42px] sm:text-[58px]">
-        Партии России: <span class="italic text-[#005FA7]">река</span> <span class="text-[#CC0000]">голосов</span>
-      </h1>
-      <p class="mt-3 text-[15px] sm:text-[16px] text-[#4a4238] leading-relaxed max-w-2xl">
-        Интерактивный таймлайн-аллювия: куда перетекали избиратели каждой партии на выборах
-        Государственной думы — от первых списков 1993 года до экстраполяции 2026-го.
-      </p>
-    </div>
-    <div class="flex flex-col gap-2.5 items-start sm:items-end text-[13px] text-[#4a4238]">
-      <div class="flex items-center gap-2"><i data-lucide="ruler" class="w-4 h-4 text-[#a83226]"></i><b class="oswald tracking-wide">1% голосов = 3 px</b><span class="text-[#6b6355]">толщины потока</span></div>
-      <div class="flex items-center gap-2"><i data-lucide="spline" class="w-4 h-4 text-[#a83226]"></i>нить 4 px — ниже барьера / мандат по округу</div>
-      <div class="flex items-center gap-2"><i data-lucide="mouse-pointer-2" class="w-4 h-4 text-[#a83226]"></i>наведите на поток — подсветится вся цепочка</div>
-      <div class="flex items-center gap-2"><i data-lucide="pin" class="w-4 h-4 text-[#a83226]"></i>клик — закрепить подсветку</div>
+      <button id="theme-toggle" class="chip">☾ Тёмная тема</button>
+      <button id="export-svg" class="chip">⬇ SVG</button>
+      <button id="export-png" class="chip">⬇ PNG</button>
     </div>
   </div>
 
-  <!-- ===== legend ===== -->
-  <div class="mt-4 flex flex-wrap items-center gap-2" id="legend"></div>
-
-  <div class="mt-3 flex items-center justify-between gap-4 flex-wrap">
-    <div class="flex items-center gap-4 flex-wrap">
-      <span class="hint"><i data-lucide="move-horizontal"></i>листайте карту вправо — она шире экрана</span>
-      <span class="hint"><i data-lucide="mouse-pointer-click"></i>клик по потоку или легенде закрепляет выбор</span>
-    </div>
-    <button id="resetBtn" class="chip" title="Сбросить подсветку">
-      <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Сбросить подсветку
-    </button>
+  <!-- ===== Панель навигации ===== -->
+  <div class="toolbar">
+    <button id="reset-view" class="chip">⟲ Вся карта</button>
+    <button id="zoom-in" class="chip">＋</button>
+    <button id="zoom-out" class="chip">－</button>
+    <span id="era-buttons" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+    <span class="spacer"></span>
+    <span id="ideology-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
   </div>
 
-  <!-- ===== chart sheet ===== -->
-  <div class="sheet mt-4 relative">
-    <div id="scroller" class="overflow-x-auto overflow-y-hidden">
-      <svg id="map" width="2460" height="900" viewBox="0 0 2460 900" style="min-width:1480px; display:block;"></svg>
+  <!-- ===== Легенда ===== -->
+  <div class="legend" id="legend"></div>
+
+  <!-- ===== Карта ===== -->
+  <div class="sheet">
+    <div id="chart-container">
+      <svg id="map" role="img" aria-label="Хронологическая карта партий России"></svg>
     </div>
-    <div class="absolute right-3 top-3 flex items-center gap-1.5 text-[#6b6355] scrollcue pointer-events-none">
-      <span class="text-[11px] uppercase tracking-[.2em]">скролл</span>
-      <i data-lucide="move-right" class="w-4 h-4"></i>
+    <div class="minimap-wrap">
+      <div class="mm-label">Миникарта · перетаскивайте рамку</div>
+      <svg id="minimap"></svg>
     </div>
   </div>
 
-  <!-- ===== method footnote ===== -->
-  <footer class="mt-5 mb-10 grid md:grid-cols-3 gap-4 text-[12.5px] leading-relaxed text-[#5a5142]">
-    <div class="border-t border-[#2b2620] pt-2">
-      <b class="serif text-[13.5px] text-[#2b2620]">Методика.</b>
-      Толщина каждого потока в разрезе года выборов строго пропорциональна результату по федеральному списку:
-      1% = 3 px. Партии, не преодолевшие барьер (или прошедшие лишь по одномандатному округу), показаны
-      минимальной нитью 4 px.
-    </div>
-    <div class="border-t border-[#2b2620] pt-2">
-      <b class="serif text-[13.5px] text-[#2b2620]">Слияния.</b>
-      Плавные изгибы показывают реальные организационные события: «Единство» + ОВР = «Единая России» (2001),
-      «Родина» + «Партия жизни» + «Партия пенсионеров» = «Справедливая Россия» (2006), «Партия Роста»
-      влилась в «Новых людей» (2024).
-    </div>
-    <div class="border-t border-[#2b2620] pt-2">
-      <b class="serif text-[13.5px] text-[#2b2620]">Источники.</b>
-      Данные ЦИК России по федеральным спискам. Ось 2026 — экстраполяция итогов 2021 года стабильной
-      шириной. Сделано в одном HTML-файле: D3.js + SVG.
-    </div>
+  <div id="compare-tray"></div>
+
+  <!-- ===== Методика ===== -->
+  <footer class="footnote">
+    <div><b>Геометрия.</b> Каждая парламентская партия — полоса 26 px, внепарламентская — 10 px.
+      Смена позиции — строгая S-связка из двух дуг 90° (quarter-donut) с постоянной шириной полосы.
+      Поднимающаяся партия всегда поверх опускающейся, с halo-обводкой 2,5 px.</div>
+    <div><b>Кружки процентов.</b> В точках пересечения полосы с вертикалью выборов — кружок с точным
+      процентом голосов (ЦИК). Наведите — мандаты и место. Ниже барьера — малый кружок на тонкой линии.</div>
+    <div><b>Власть и оппозиция.</b> Выше линии — правящая партия/коалиция, ниже — оппозиция строго по мандатам.
+      Штриховка 1993–2003 — нет абсолютного большинства. Пунктир — запреты и подполье.</div>
+    <div><b>Источники.</b> Итоги ЦИК России по федеральным спискам; 1906–1917 — доля мест.
+      Ось 2026 — экстраполяция 2021 г. D3.js + SVG, ES-модули, работает на GitHub Pages.</div>
   </footer>
 </div>
 
+<!-- ===== Досье ===== -->
+<aside id="drawer" aria-label="Досье партии">
+  <div class="drawer-head">
+    <span class="kicker">Досье</span>
+    <button id="drawer-close" title="Закрыть">✕</button>
+  </div>
+  <div id="drawer-body"></div>
+</aside>
+
 <div id="tip"></div>
 
-<script>
-/* =========================================================
-   ПОЛИТИЧЕСКАЯ АЛЛЮВИЯ — D3 single-file build
-   ========================================================= */
-const W = 2460, H = 900, MIDY = 472, GAP = 5;
-const x = d3.scaleLinear().domain([1990.55, 2027.15]).range([100, 2310]);
-const svg = d3.select('#map');
-const tip = document.getElementById('tip');
-const pxYear = yr => x(yr);
-const fmt = v => (Math.round(v*100)/100).toString().replace('.', ',');
-
-/* ---------- ЦВЕТА (строгие HEX) ---------- */
-const C = {
-  power:'#005FA7',   // центристы / партии власти
-  cprf:'#CC0000',    // классические левые
-  altLeft:'#990000', // альтернативные левые
-  socs:'#E65C00',    // социалисты и левоцентристы
-  agr:'#8B5A2B',     // аграрии
-  women:'#FF66CC',   // женские движения
-  pens:'#FFCC33',    // партия пенсионеров
-  yab:'#009933',     // либералы (Яблоко)
-  right:'#0099FF',   // правоцентристы / демкоалиции
-  fresh:'#00B2A9',   // новые люди
-  ldpr:'#003399',    // национал-популисты
-  green:'#66BB66'    // экологические партии
-};
-
-/* ---------- УЗЛЫ: партия × год ---------- */
-/* pct = официальный % по фед. списку. passed>=5% → толщина pct*3, иначе нить 4px */
-const NODES = [
- // pre-1993 ancestor
- {id:'kpss', year:1991, chain:'cprf', color:C.cprf, name:'КПСС', pct:null, hFix:42, anchor:'cprf93',
-  note:'Правящая партия СССР: запрещена в ноябре 1991. В феврале 1993 создана КПРФ.'},
- // 1993
- {id:'vr93',   year:1993, chain:'sps', color:C.power, name:'Выбор России', pct:15.51, ord:0, note:'Блок Егора Гайдара — «партия власти» первого созыва. В 1994 переформатирован в «Демократический выбор России».'},
- {id:'pres93', year:1993, chain:'er',  color:C.power, name:'ПРЕС', pct:6.73, ord:1, note:'Партия российского единства и согласия (Шахрай, Шабад). В 1995 влилась в «Наш дом — Россия».'},
- {id:'dpr93',  year:1993, chain:'sps', color:C.right, name:'ДПР', pct:5.52, ord:2, note:'Демократическая партия России (Травкин, Глаголев, Станкевич). Далее — в составе СПС.'},
- {id:'yab93',  year:1993, chain:'yab', color:C.yab, name:'Яблоко', pct:7.86, ord:3, note:'Объединение «Яблоко» (Явлинский — Болдырев — Лукин).'},
- {id:'cprf93', year:1993, chain:'cprf', color:C.cprf, name:'КПРФ', pct:12.40, ord:4, note:'Преемница КПСС; создана в феврале 1993.'},
- {id:'kedr93', year:1993, chain:'green', color:C.green, name:'Кедр (зелёные)', pct:0.76, ord:5, note:'Конструктивно-экологическое движение «Кедр» — первые «зелёные» в федеральной кампании. Ниже барьера.'},
- {id:'apr93',  year:1993, chain:'apr', color:C.agr, name:'АПР', pct:7.99, ord:6, note:'Аграрная партия России (Лапшин).'},
- {id:'zhr93',  year:1993, chain:'zh', color:C.women, name:'Женщины России', pct:8.13, ord:7, note:'Движение «Женщины России» (Федулова, Лахова) — сюрприз выборов-1993.'},
- {id:'ldpr93', year:1993, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:22.92, ord:8, note:'Сенсационная победа ЛДПР Жириновского на первых выборах.'},
- // 1995
- {id:'ndr95',  year:1995, chain:'er', color:C.power, name:'Наш дом — Россия', pct:10.13, ord:0, note:'Блок Виктора Черномырдина; включил ПРЕС и региональные элиты.'},
- {id:'dvr95',  year:1995, chain:'sps', color:C.power, name:'ДВР', pct:3.86, ord:1, note:'«Демократический выбор России» Гайдара — ниже барьера; в 1999 вошёл в СПС.'},
- {id:'dpr95',  year:1995, chain:'sps', color:C.right, name:'ДПР', pct:1.20, ord:2, note:'Ниже барьера; далее — в составе СПС.'},
- {id:'yab95',  year:1995, chain:'yab', color:C.yab, name:'Яблоко', pct:6.89, ord:3, note:'Единственная демократическая партия, прошедшая во вторую Думу.'},
- {id:'cprf95', year:1995, chain:'cprf', color:C.cprf, name:'КПРФ', pct:22.30, ord:4, note:'Первое место на выборах-1995.'},
- {id:'kedr95', year:1995, chain:'green', color:C.green, name:'Кедр (зелёные)', pct:1.39, ord:5, note:'Ниже барьера; движение затухает.'},
- {id:'apr95',  year:1995, chain:'apr', color:C.agr, name:'АПР', pct:3.78, ord:6, note:'Ниже барьера 5%.'},
- {id:'zhr95',  year:1995, chain:'zh', color:C.women, name:'Женщины России', pct:4.61, ord:7, note:'Не хватило 0,39 п.п. до барьера.'},
- {id:'ldpr95', year:1995, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:11.18, ord:8, note:'Второе место-1995.'},
- // 1999
- {id:'edin99', year:1999, chain:'er', color:C.power, name:'Единство', pct:23.32, ord:0, note:'Блок «Единство» («Медведь») создан осенью 1999 и сразу занял 2-е место.'},
- {id:'ovr99',  year:1999, chain:'er', color:C.power, name:'ОВР', pct:13.33, ord:1, note:'«Отечество — Вся Россия» (Лужков, Примаков) — поглотило структуры НДР.'},
- {id:'sps99',  year:1999, chain:'sps', color:C.right, name:'СПС', pct:8.52, ord:2, note:'Союз правых сил: ДВР + ДПР + «Новая сила» (Кириенко, Немцов, Хакамада, Гайдар).'},
- {id:'yab99',  year:1999, chain:'yab', color:C.yab, name:'Яблоко', pct:5.93, ord:3, note:''},
- {id:'cprf99', year:1999, chain:'cprf', color:C.cprf, name:'КПРФ', pct:24.29, ord:4, note:'Исторический пик КПРФ.'},
- {id:'rkrp99', year:1999, chain:'rkrp', color:C.altLeft, name:'РКРП', pct:1.88, ord:5, note:'Революционная рабочая партия / «Трудовая Россия» (Анпилов, Попов, Тюлькин). Ниже барьера.'},
- {id:'zhr99',  year:1999, chain:'zh', color:C.women, name:'Женщины России', pct:2.04, ord:6, note:'Последняя самостоятельная кампания движения.'},
- {id:'ldpr99', year:1999, chain:'ldpr', color:C.ldpr, name:'Блок Жириновского', pct:5.98, ord:7, note:'ЛДПР не допустили под своим названием — шла «Блоком Жириновского».'},
- // 2003
- {id:'er03',  year:2003, chain:'er', color:C.power, name:'Единая Россия', pct:37.57, ord:0, note:'Декабрь 2001: слияние «Единства» и ОВР в партию «Единая Россия».'},
- {id:'apr03', year:2003, chain:'apr', color:C.agr, name:'АПР', pct:3.64, ord:1, note:'Ниже барьера; в дальнейшем АПР фактически влилась в «Единую Россию» (распущена в 2008).'},
- {id:'sps03', year:2003, chain:'sps', color:C.right, name:'СПС', pct:3.97, ord:2, note:'Ниже барьера 5% — впервые без фракции.'},
- {id:'yab03', year:2003, chain:'yab', color:C.yab, name:'Яблоко', pct:4.30, ord:3, note:'Ниже барьера 5% — впервые без фракции.'},
- {id:'cprf03',year:2003, chain:'cprf', color:C.cprf, name:'КПРФ', pct:12.61, ord:4, note:''},
- {id:'rkrp03',year:2003, chain:'rkrp', color:C.altLeft, name:'РКРП', pct:1.90, ord:5, note:'РКРП в составе блока ПВТ. Ниже барьера.'},
- {id:'rod03', year:2003, chain:'srzh', color:C.socs, name:'Родина', pct:9.02, ord:6, note:'Блок «Родина» (Глазьев, Рогозин, Бабурин).'},
- {id:'pen03', year:2003, chain:'srzh', color:C.pens, name:'Российская партия пенсионеров', pct:3.09, ord:7, note:'Ниже барьера; в 2006 — один из учредителей «Справедливой России».'},
- {id:'pzh03', year:2003, chain:'srzh', color:C.socs, name:'Партия жизни', pct:1.90, ord:8, note:'Партия Сергея Миронова. Ниже барьера.'},
- {id:'ldpr03',year:2003, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:11.45, ord:9, note:''},
- // 2007
- {id:'er07',  year:2007, chain:'er', color:C.power, name:'Единая Россия', pct:64.30, ord:0, note:'Абсолютный рекорд. Барьер повышен до 7%, округа отменены, АПР поддержала ЕР.'},
- {id:'sps07', year:2007, chain:'sps', color:C.right, name:'СПС', pct:0.96, ord:1, note:'Ниже барьера 7%. Далее — «Правое дело».'},
- {id:'yab07', year:2007, chain:'yab', color:C.yab, name:'Яблоко', pct:1.59, ord:2, note:'Ниже барьера 7%.'},
- {id:'cprf07',year:2007, chain:'cprf', color:C.cprf, name:'КПРФ', pct:11.57, ord:3, note:''},
- {id:'sr07',  year:2007, chain:'srzh', color:C.socs, name:'Справедливая Россия', pct:7.74, ord:4, note:'Октябрь 2006: «Родина» + «Партия жизни» + «Партия пенсионеров» = «Справедливая Россия».'},
- {id:'ldpr07',year:2007, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:8.14, ord:5, note:''},
- // 2011
- {id:'er11',  year:2011, chain:'er', color:C.power, name:'Единая Россия', pct:49.32, ord:0, note:''},
- {id:'pd11',  year:2011, chain:'sps', color:C.right, name:'Правое дело', pct:0.60, ord:1, note:'Преемник СПС (слияние СПС, ДПР и «Гражданской силы» в 2008). Ниже барьера.'},
- {id:'yab11', year:2011, chain:'yab', color:C.yab, name:'Яблоко', pct:3.43, ord:2, note:'Ниже барьера.'},
- {id:'cprf11',year:2011, chain:'cprf', color:C.cprf, name:'КПРФ', pct:19.19, ord:3, note:'Протестный всплеск после кампании о «честных выборах».'},
- {id:'sr11',  year:2011, chain:'srzh', color:C.socs, name:'Справедливая Россия', pct:13.24, ord:4, note:''},
- {id:'pat11', year:2011, chain:'srzh', color:C.socs, name:'Патриоты России', pct:0.97, ord:5, note:'Партия Геннадия Семигина. Ниже барьера.'},
- {id:'ldpr11',year:2011, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:11.67, ord:6, note:''},
- // 2016
- {id:'er16',  year:2016, chain:'er', color:C.power, name:'Единая Россия', pct:54.20, ord:0, note:''},
- {id:'pr16',  year:2016, chain:'sps', color:C.right, name:'Партия Роста', pct:1.29, ord:1, note:'Бывшее «Правое дело» (Борис Титов). Ниже барьера 5%.'},
- {id:'gp16',  year:2016, chain:'sps', color:C.right, name:'Гражданская платформа', pct:0.22, ord:2, note:'Ниже барьера, но мандат по округу (Шайхутдинов). В дальнейшем влилась в «Партию Роста».'},
- {id:'parn16',year:2016, chain:'sps', color:C.right, name:'ПАРНАС', pct:0.73, ord:3, note:'Партия народной свободы (Касьянов). Ниже барьера.'},
- {id:'yab16', year:2016, chain:'yab', color:C.yab, name:'Яблоко', pct:1.99, ord:4, note:'Ниже барьера.'},
- {id:'cprf16',year:2016, chain:'cprf', color:C.cprf, name:'КПРФ', pct:13.34, ord:5, note:''},
- {id:'kr16',  year:2016, chain:'kr', color:C.altLeft, name:'Коммунисты России', pct:2.27, ord:6, note:'Партия Максима Сурайкина — «жёстче КПРФ». Ниже барьера.'},
- {id:'sr16',  year:2016, chain:'srzh', color:C.socs, name:'Справедливая Россия', pct:6.22, ord:7, note:'Почти вдвое слабее 2011 года.'},
- {id:'rpss16',year:2016, chain:'pens', color:C.pens, name:'РППСС', pct:1.74, ord:8, note:'Российская партия пенсионеров за соц. справедливость — выделилась обратно из «Справедливой России».'},
- {id:'pat16', year:2016, chain:'srzh', color:C.socs, name:'Патриоты России', pct:0.59, ord:9, note:'Ниже барьера; в феврале 2021 влилась в СРЗП.'},
- {id:'zel16', year:2016, chain:'green', color:C.green, name:'Зелёные', pct:0.76, ord:10, note:'Экологическая партия «Зелёные». Ниже барьера.'},
- {id:'ldpr16',year:2016, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:13.14, ord:11, note:''},
- // 2021
- {id:'er21',  year:2021, chain:'er', color:C.power, name:'Единая Россия', pct:49.82, ord:0, note:'Конституционное большинство сохранено.'},
- {id:'nl21',  year:2021, chain:'nl', color:C.fresh, name:'Новые люди', pct:5.32, ord:1, note:'«Новые люди» (Алексей Нечаев) — дебют сразу выше барьера.'},
- {id:'pr21',  year:2021, chain:'sps', color:C.right, name:'Партия Роста', pct:0.52, ord:2, note:'Ниже барьера. Летом 2024 влилась в «Новых людей».'},
- {id:'yab21', year:2021, chain:'yab', color:C.yab, name:'Яблоко', pct:1.34, ord:3, note:'Ниже барьера.'},
- {id:'cprf21',year:2021, chain:'cprf', color:C.cprf, name:'КПРФ', pct:18.93, ord:4, note:''},
- {id:'kr21',  year:2021, chain:'kr', color:C.altLeft, name:'Коммунисты России', pct:1.27, ord:5, note:'Ниже барьера.'},
- {id:'srzp21',year:2021, chain:'srzh', color:C.socs, name:'СР — За правду', pct:7.46, ord:6, note:'Февраль 2021: СР + «Патриоты России» + «За правду» (Прилепин).'},
- {id:'rpss21',year:2021, chain:'pens', color:C.pens, name:'Партия пенсионеров', pct:2.45, ord:7, note:'Лучший результат среди непарламентских партий.'},
- {id:'zel21', year:2021, chain:'green', color:C.green, name:'Зелёные / Зелёная альтернатива', pct:1.10, ord:8, note:'Суммарный результат двух экологических списков. Ниже барьера.'},
- {id:'ldpr21',year:2021, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:7.55, ord:9, note:''},
- // 2026 (экстраполяция = стабильная ширина сегмента 2021→2026)
- {id:'er26',  year:2026, chain:'er', color:C.power, name:'Единая Россия', pct:49.82, ord:0, note:'Экстраполяция итогов 2021 года (стабильная ширина).'},
- {id:'nl26',  year:2026, chain:'nl', color:C.fresh, name:'Новые люди', pct:5.32, ord:1, note:'Экстраполяция итогов 2021 года.'},
- {id:'yab26', year:2026, chain:'yab', color:C.yab, name:'Яблоко', pct:1.34, ord:2, note:'Экстраполяция итогов 2021 года.'},
- {id:'cprf26',year:2026, chain:'cprf', color:C.cprf, name:'КПРФ', pct:18.93, ord:3, note:'Экстраполяция итогов 2021 года.'},
- {id:'kr26',  year:2026, chain:'kr', color:C.altLeft, name:'Коммунисты России', pct:1.27, ord:4, note:'Экстраполяция итогов 2021 года.'},
- {id:'srzp26',year:2026, chain:'srzh', color:C.socs, name:'СР — За правду', pct:7.46, ord:5, note:'Экстраполяция итогов 2021 года.'},
- {id:'rpss26',year:2026, chain:'pens', color:C.pens, name:'Партия пенсионеров', pct:2.45, ord:6, note:'Экстраполяция итогов 2021 года.'},
- {id:'zel26', year:2026, chain:'green', color:C.green, name:'Зелёные / ЗА', pct:1.10, ord:7, note:'Экстраполяция итогов 2021 года.'},
- {id:'ldpr26',year:2026, chain:'ldpr', color:C.ldpr, name:'ЛДПР', pct:7.55, ord:8, note:'Экстраполяция итогов 2021 года.'}
-];
-const N = {}; NODES.forEach(n=>N[n.id]=n);
-
-/* ---------- СВЯЗИ ---------- */
-/* kind: f — обычный поток; tail — затухание; ghost — пунктир "не участвовала";
-   mm — слияние в середину чужого потока */
-const LINKS = [
- {s:'kpss',d:'cprf93',kind:'f',chain:'cprf',note:'Февраль 1993 — создание КПРФ как преемницы КПСС.'},
- {s:'vr93',d:'dvr95',kind:'f',chain:'sps'},
- {s:'pres93',d:'ndr95',kind:'f',chain:'er',note:'ПРЕС влилась в «Наш дом — Россия».'},
- {s:'dpr93',d:'dpr95',kind:'f',chain:'sps'},
- {s:'yab93',d:'yab95',kind:'f',chain:'yab'},
- {s:'cprf93',d:'cprf95',kind:'f',chain:'cprf'},
- {s:'kedr93',d:'kedr95',kind:'f',chain:'green'},
- {s:'apr93',d:'apr95',kind:'f',chain:'apr'},
- {s:'zhr93',d:'zhr95',kind:'f',chain:'zh'},
- {s:'ldpr93',d:'ldpr95',kind:'f',chain:'ldpr'},
- {s:'ndr95',d:'ovr99',kind:'f',chain:'er',note:'Структуры НДР плавно перешли в «Отечество — Всю Россию».'},
- {s:'dvr95',d:'sps99',kind:'f',chain:'sps',note:'ДВР вошёл в «Союз правых сил».'},
- {s:'dpr95',d:'sps99',kind:'f',chain:'sps',note:'ДПР и мелкие правые — в «Союз правых сил».'},
- {s:'yab95',d:'yab99',kind:'f',chain:'yab'},
- {s:'cprf95',d:'cprf99',kind:'f',chain:'cprf'},
- {s:'kedr95',kind:'tail',chain:'green',len:2.0,note:'«Кедр» распадается; зелёные уходят в подполье до 2016.'},
- {s:'apr95',d:'apr03',kind:'ghost',chain:'apr',note:'В 1999 АПР бойкотировала выборы — участия не было.'},
- {s:'zhr95',d:'zhr99',kind:'f',chain:'zh'},
- {s:'ldpr95',d:'ldpr99',kind:'f',chain:'ldpr'},
- {s:'edin99',d:'er03',kind:'f',chain:'er',note:'Декабрь 2001: «Единство» + ОВР = «Единая Россия».'},
- {s:'ovr99',d:'er03',kind:'f',chain:'er',note:'Декабрь 2001: слияние в «Единую Россию».'},
- {s:'sps99',d:'sps03',kind:'f',chain:'sps'},
- {s:'yab99',d:'yab03',kind:'f',chain:'yab'},
- {s:'cprf99',d:'cprf03',kind:'f',chain:'cprf'},
- {s:'rkrp99',d:'rkrp03',kind:'f',chain:'rkrp'},
- {s:'zhr99',kind:'tail',chain:'zh',len:2.6,note:'Движение уходит из большой политики.'},
- {s:'ldpr99',d:'ldpr03',kind:'f',chain:'ldpr'},
- {s:'er03',d:'er07',kind:'f',chain:'er'},
- {s:'apr03',d:'er07',kind:'f',chain:'apr',note:'АПР поддержала «Единую Россию» и распустилась в 2008.'},
- {s:'sps03',d:'sps07',kind:'f',chain:'sps'},
- {s:'yab03',d:'yab07',kind:'f',chain:'yab'},
- {s:'cprf03',d:'cprf07',kind:'f',chain:'cprf'},
- {s:'rkrp03',kind:'tail',chain:'rkrp',len:2.8,note:'РКРП теряет регистрацию и уходит с федеральной сцены.'},
- {s:'rod03',d:'sr07',kind:'f',chain:'srzh',note:'Октябрь 2006: «Родина» + «Партия жизни» + «Партия пенсионеров» = «Справедливая Россия».'},
- {s:'pen03',d:'sr07',kind:'f',chain:'srzh',note:'Октябрь 2006: слияние в «Справедливую Россию».'},
- {s:'pzh03',d:'sr07',kind:'f',chain:'srzh',note:'Октябрь 2006: слияние в «Справедливую Россию».'},
- {s:'ldpr03',d:'ldpr07',kind:'f',chain:'ldpr'},
- {s:'er07',d:'er11',kind:'f',chain:'er'},
- {s:'sps07',d:'pd11',kind:'f',chain:'sps',note:'2008: СПС + ДПР + «Гражданская сила» = «Правое дело».'},
- {s:'yab07',d:'yab11',kind:'f',chain:'yab'},
- {s:'cprf07',d:'cprf11',kind:'f',chain:'cprf'},
- {s:'sr07',d:'sr11',kind:'f',chain:'srzh'},
- {s:'ldpr07',d:'ldpr11',kind:'f',chain:'ldpr'},
- {s:'er11',d:'er16',kind:'f',chain:'er'},
- {s:'pd11',d:'pr16',kind:'f',chain:'sps',note:'«Правое дело» перерегистрировано в «Партию Роста».'},
- {s:'yab11',d:'yab16',kind:'f',chain:'yab'},
- {s:'cprf11',d:'cprf16',kind:'f',chain:'cprf'},
- {s:'sr11',d:'sr16',kind:'f',chain:'srzh'},
- {s:'sr11',d:'rpss16',kind:'f',chain:'pens',note:'Партия пенсионеров выделилась обратно из «Справедливой России».'},
- {s:'pat11',d:'pat16',kind:'f',chain:'srzh'},
- {s:'ldpr11',d:'ldpr16',kind:'f',chain:'ldpr'},
- {s:'er16',d:'er21',kind:'f',chain:'er'},
- {s:'pr16',d:'pr21',kind:'f',chain:'sps',key:'pr1621'},
- {s:'gp16',kind:'mm',chain:'sps',into:'pr1621',at:2018.4,edge:'top',note:'2018: «Гражданская платформа» вливается в «Партию Роста».'},
- {s:'parn16',kind:'tail',chain:'sps',len:3.1,note:'ПАРНАС не допущена к выборам-2021; распущена в 2023.'},
- {s:'yab16',d:'yab21',kind:'f',chain:'yab'},
- {s:'cprf16',d:'cprf21',kind:'f',chain:'cprf'},
- {s:'kr16',d:'kr21',kind:'f',chain:'kr'},
- {s:'sr16',d:'srzp21',kind:'f',chain:'srzh',note:'Февраль 2021: СР + «Патриоты России» + «За правду» = СРЗП.'},
- {s:'pat16',d:'srzp21',kind:'f',chain:'srzh',note:'«Патриоты России» вливаются в СРЗП.'},
- {s:'rpss16',d:'rpss21',kind:'f',chain:'pens'},
- {s:'zel16',d:'zel21',kind:'f',chain:'green'},
- {s:'ldpr16',d:'ldpr21',kind:'f',chain:'ldpr'},
- {s:'er21',d:'er26',kind:'f',chain:'er'},
- {s:'nl21',d:'nl26',kind:'f',chain:'nl',key:'nl2126'},
- {s:'pr21',kind:'mm',chain:'sps',into:'nl2126',at:2024.4,edge:'bottom',hs:4,note:'Лето 2024: «Партия Роста» самораспускается и вливается в «Новых людей».'},
- {s:'yab21',d:'yab26',kind:'f',chain:'yab'},
- {s:'cprf21',d:'cprf26',kind:'f',chain:'cprf'},
- {s:'kr21',d:'kr26',kind:'f',chain:'kr'},
- {s:'srzp21',d:'srzp26',kind:'f',chain:'srzh'},
- {s:'rpss21',d:'rpss26',kind:'f',chain:'pens'},
- {s:'zel21',d:'zel26',kind:'f',chain:'green'},
- {s:'ldpr21',d:'ldpr26',kind:'f',chain:'ldpr'}
-];
-LINKS.forEach(l=>{ l.src = N[l.s]; if(l.d) l.dst = N[l.d]; });
-
-/* ---------- ГЕОМЕТРИЯ УЗЛОВ ---------- */
-NODES.forEach(n=>{
-  n.h = n.hFix ?? (n.pct >= 5 ? Math.round(n.pct*30)/10 : 4);
-  n.thin = n.h < 10;
-});
-const byYear = d3.group(NODES.filter(n=>n.year>=1993), n=>n.year);
-byYear.forEach((arr)=>{
-  arr.sort((a,b)=>a.ord-b.ord);
-  const tot = d3.sum(arr,n=>n.h) + GAP*(arr.length-1);
-  let yy = MIDY - tot/2;
-  arr.forEach(n=>{ n.x = pxYear(n.year); n.y0 = yy; n.y1 = yy+n.h; n.cy = yy+n.h/2; yy += n.h+GAP; });
-});
-/* КПСС — блок слева, вровень с КПРФ-1993 */
-{const k=N.kpss, ref=N[k.anchor]; k.x=pxYear(1991); k.cy=ref.cy; k.y0=ref.cy-k.h/2; k.y1=ref.cy+k.h/2;}
-
-/* ---------- НАРЕЗКА ПОТОКОВ (срезы на краях узлов) ---------- */
-const flows = LINKS.filter(l=>l.kind==='f');
-NODES.forEach(n=>{ n.outs=[]; n.ins=[]; });
-flows.forEach(l=>{ l.src.outs.push(l); l.dst.ins.push(l); });
-/* выходящие — по позиции цели; входящие — по позиции источника (без пересечений) */
-NODES.forEach(n=>{
-  n.outs.sort((a,b)=>(a.dst.year-b.dst.year)||(a.dst.ord-b.dst.ord));
-  n.ins.sort((a,b)=>(a.src.year-b.src.year)||(a.src.ord-b.src.ord));
-  let acc=n.y0; const outW = d3.sum(n.outs,l=>l.dst.h);
-  n.outs.forEach(l=>{ const sh = outW? n.h*l.dst.h/outW : n.h/n.outs.length; l.sy0=acc; l.sy1=acc+sh; acc+=sh; });
-  acc=n.y0; const inW = d3.sum(n.ins,l=>l.src.h);
-  n.ins.forEach(l=>{ const sh = inW? n.h*l.src.h/inW : n.h/n.ins.length; l.ty0=acc; l.ty1=acc+sh; acc+=sh; });
-});
-
-/* ---------- построение лент ---------- */
-function ribbon(x1,a0,a1,x2,b0,b1,t=0.5){
-  const c=(x2-x1)*t;
-  return `M ${x1},${a0} C ${x1+c},${a0} ${x2-c},${b0} ${x2},${b0}
-          L ${x2},${b1} C ${x2-c},${b1} ${x1+c},${a1} ${x1},${a1} Z`;
-}
-function cubicY(p0,c1,c2,p1,t){
-  const m=1-t;
-  return m*m*m*p0 + 3*m*m*t*c1 + 3*m*t*t*c2 + t*t*t*p1;
-}
-/* сохранить геометрию ребер для слияний в середину */
-const GEO={};
-flows.forEach(l=>{
-  const x1=l.src.x+3.2, x2=l.dst.x-3.2;
-  const dx=(x2-x1)*0.5; l.px=[x1,x2]; l.cdx=dx;
-  GEO[l.key||l.s+'_'+l.d]={l,x1,x2,dx};
-});
-
-/* слияния в середину потока (ГП→ПР в 2018; ПР→НЛ в 2024) */
-const midLinks = LINKS.filter(l=>l.kind==='mm');
-midLinks.forEach(l=>{
-  const g=GEO[l.into], t=(l.at-g.l.src.year)/(g.l.dst.year-g.l.src.year);
-  const edgeY = cubicY(
-     l.edge==='top'?g.l.sy0:g.l.sy1,
-     l.edge==='top'?g.l.sy0:g.l.sy1,
-     l.edge==='top'?g.l.ty0:g.l.ty1,
-     l.edge==='top'?g.l.ty0:g.l.ty1, t);
-  const hs = l.hs||3.4;
-  l.mmX2 = pxYear(l.at);
-  l.mmY0 = l.edge==='top' ? edgeY-hs : edgeY;
-  l.mmY1 = l.edge==='top' ? edgeY    : edgeY+hs;
-});
-
-/* ---------- SVG: слои ---------- */
-const defs = svg.append('defs');
-const gGrid  = svg.append('g');
-const gGhost = svg.append('g');
-const gSpawn = svg.append('g');
-const gFlow  = svg.append('g');
-const gNode  = svg.append('g');
-const gLbl   = svg.append('g');
-const gHead  = svg.append('g');
-const gTime  = svg.append('g');
-
-/* рамка-картуш */
-gGrid.append('rect').attr('x',16).attr('y',16).attr('width',W-32).attr('height',H-32)
-  .attr('fill','none').attr('stroke','#2b2620').attr('stroke-width',2.4);
-gGrid.append('rect').attr('x',24).attr('y',24).attr('width',W-48).attr('height',H-48)
-  .attr('fill','none').attr('stroke','#2b2620').attr('stroke-width',0.7);
-
-/* ---------- заголовки годов + линии сетки ---------- */
-const YEARS = [
- [1993,'I созыв'],[1995,'II созыв'],[1999,'III созыв'],[2003,'IV созыв'],
- [2007,'V созыв'],[2011,'VI созыв'],[2016,'VII созыв'],[2021,'VIII созыв'],[2026,'IX созыв · прогноз']
-];
-YEARS.forEach(([yr,sub])=>{
-  const X=pxYear(yr);
-  gGrid.append('line')
-    .attr('x1',X).attr('x2',X).attr('y1',132).attr('y2',786)
-    .attr('stroke', yr===2026 ? '#c7bda5' : '#d9d1bf').attr('stroke-width',1)
-    .attr('stroke-dasharray', yr===2026 ? '5 4' : null);
-  gHead.append('text').attr('x',X).attr('y',96)
-    .attr('text-anchor','middle').attr('class','oswald').attr('font-size',42)
-    .attr('font-weight',600).attr('fill','#2b2620').text(yr);
-  gHead.append('text').attr('x',X).attr('y',120)
-    .attr('text-anchor','middle').attr('font-size',10.5).attr('fill','#7a7263')
-    .attr('letter-spacing','.18em').attr('font-family','NT Somic').text(sub.toUpperCase());
-});
-
-/* подзаголовок внутри карты */
-gHead.append('text').attr('x',46).attr('y',58).attr('class','serif')
-  .attr('font-size',13).attr('font-style','italic').attr('fill','#6b6355')
-  .text('Потоки голосов избирателей по федеральным спискам · толщина = % голосов · 1% = 3 px');
-
-/* ---------- градиенты ---------- */
-let gid=0;
-function grad(x1,x2,c1,c2,vertical=false){
-  const id='gr'+(++gid);
-  const g=defs.append('linearGradient')
-    .attr('id',id).attr('gradientUnits','userSpaceOnUse')
-    .attr('x1',x1).attr('x2',vertical?x1:x2).attr('y1',0).attr('y2',vertical?80:0);
-  g.append('stop').attr('offset','0').attr('stop-color',c1);
-  g.append('stop').attr('offset','1').attr('stop-color',c2||c1);
-  return id;
-}
-function fadeGrad(x1,x2,color){
-  const id='gr'+(++gid);
-  const g=defs.append('linearGradient').attr('id',id).attr('gradientUnits','userSpaceOnUse')
-    .attr('x1',x1).attr('x2',x2).attr('y1',0).attr('y2',0);
-  g.append('stop').attr('offset','0').attr('stop-color',color).attr('stop-opacity',0.9);
-  g.append('stop').attr('offset','1').attr('stop-color',color).attr('stop-opacity',0);
-  return id;
-}
-
-/* ---------- ПУНКТИРНЫЕ "призраки" (не участвовала) ---------- */
-LINKS.filter(l=>l.kind==='ghost').forEach(l=>{
-  const x1=l.src.x+3.2, x2=l.dst.x-3.2;
-  gGhost.append('path').attr('class','chartEl').attr('data-chain',l.chain)
-    .attr('d',ribbon(x1,l.src.cy-1.7,l.src.cy+1.7,x2,l.dst.cy-1.7,l.dst.cy+1.7))
-    .attr('fill',l.src.color).attr('opacity',0.16);
-  gGhost.append('path').attr('class','chartEl').attr('data-chain',l.chain)
-    .attr('d',`M ${x1},${l.src.cy} C ${(x1+x2)/2},${l.src.cy} ${(x1+x2)/2},${l.dst.cy} ${x2},${l.dst.cy}`)
-    .attr('fill','none').attr('stroke',l.src.color).attr('stroke-width',1.6)
-    .attr('stroke-dasharray','2 5').attr('opacity',0.75).attr('stroke-linecap','round')
-    .attr('data-a','g')
-    .on('pointerover',()=>showTip(tipLink(l)))
-    .on('pointermove',moveTip).on('pointerout',hideTip);
-  gGhost.append('circle').attr('class','chartEl').attr('data-chain',l.chain)
-    .attr('cx',(x1+x2)/2).attr('cy',(l.src.cy+l.dst.cy)/2-14).attr('r',2.6)
-    .attr('fill','#f4f1ea').attr('stroke',l.src.color).attr('stroke-width',1.4);
-  gGhost.append('text').attr('class','chartEl').attr('data-chain',l.chain)
-    .attr('x',(x1+x2)/2).attr('y',(l.src.cy+l.dst.cy)/2-24).attr('text-anchor','middle')
-    .attr('font-size',9.5).attr('fill','#8a7f6c').attr('font-style','italic')
-    .text('вне выборов 1999');
-});
-
-/* ---------- РОЖДЕНИЯ (клинья появления новых партий) ---------- */
-const ghostDsts = new Set(LINKS.filter(l=>l.kind==='ghost'&&l.dst).map(l=>l.dst.id));
-NODES.filter(n=>n.year>1993 && n.ins.length===0 && n.id!=='kpss' && !ghostDsts.has(n.id)).forEach(n=>{
-  const x2=n.x-3.2, x1=x2-34;
-  const idG=fadeGrad(x1,x2,n.color);
-  gSpawn.append('path').attr('class','chartEl').attr('data-chain',n.chain)
-    .attr('d',ribbon(x1,n.cy-0.9,n.cy+0.9,x2,n.y0,n.y1,0.9))
-    .attr('fill',`url(#${idG})`).attr('stroke','none');
-  gSpawn.append('circle').attr('class','chartEl').attr('data-chain',n.chain)
-    .attr('cx',x1-6).attr('cy',n.cy).attr('r',2.2).attr('fill',n.color).attr('opacity',0.85);
-});
-
-/* ---------- ОСНОВНЫЕ ПОТОКИ ---------- */
-flows.forEach((l,i)=>{
-  const x1=l.src.x+3.2, x2=l.dst.x-3.2;
-  const sameColor=l.src.color===l.dst.color;
-  const fill = sameColor? l.src.color : `url(#${grad(x1,x2,l.src.color,l.dst.color)})`;
-  gFlow.append('path').attr('class','chartEl flow').attr('data-chain',l.chain)
-    .attr('d',ribbon(x1,l.sy0,l.sy1,x2,l.ty0,l.ty1))
-    .attr('fill',fill).attr('opacity',0.94)
-    .attr('stroke','rgba(0,0,0,0)').attr('stroke-width', Math.min(l.src.h,l.dst.h)<12 ? 12 : 0)
-    .style('transform-origin',`${x1}px ${MIDY}px`)
-    .style('animation',`flowIn .85s cubic-bezier(.2,.7,.25,1) both`)
-    .style('animation-delay',`${Math.round((x1-100)*0.34)}ms`)
-    .on('pointerover',()=>showTip(tipLink(l)))
-    .on('pointermove',moveTip).on('pointerout',hideTip);
-});
-
-/* затухающие хвосты */
-LINKS.filter(l=>l.kind==='tail').forEach(l=>{
-  const x1=l.src.x+3.2, x2=pxYear(l.src.year+l.len);
-  const wy0=Math.min(l.src.h,4), c0=(l.src.y1-wy0), c1=l.src.y1;
-  const idG=fadeGrad(x1,x2,l.src.color);
-  gFlow.append('path').attr('class','chartEl flow').attr('data-chain',l.chain)
-    .attr('d',ribbon(x1,c0,c1,x2,(c0+c1)/2+9,(c0+c1)/2+11,0.6))
-    .attr('fill',`url(#${idG})`)
-    .attr('stroke','rgba(0,0,0,0)').attr('stroke-width',12)
-    .on('pointerover',()=>showTip(tipLink(l)))
-    .on('pointermove',moveTip).on('pointerout',hideTip);
-});
-
-/* слияния в середину потока */
-midLinks.forEach(l=>{
-  const x1=l.src.x+3.2, x2=l.mmX2;
-  const c0=l.src.y0,c1=l.src.y1;
-  const fill = l.chain==='sps' && l.into==='nl2126'
-     ? `url(#${grad(x1,x2,l.src.color,C.fresh)})` : l.src.color;
-  gFlow.append('path').attr('class','chartEl flow').attr('data-chain',l.chain)
-    .attr('d',ribbon(x1,c0,c1,x2,l.mmY0,l.mmY1,0.55))
-    .attr('fill',fill).attr('opacity',0.95)
-    .attr('stroke','rgba(0,0,0,0)').attr('stroke-width',12)
-    .on('pointerover',()=>showTip(tipLink(l)))
-    .on('pointermove',moveTip).on('pointerout',hideTip);
-  /* маркер слияния */
-  gFlow.append('circle').attr('class','chartEl').attr('data-chain',l.chain)
-    .attr('cx',x2).attr('cy',(l.mmY0+l.mmY1)/2).attr('r',3)
-    .attr('fill','#f4f1ea').attr('stroke','#2b2620').attr('stroke-width',1.2);
-});
-
-/* ---------- БАРЫ УЗЛОВ (разрезы выборов) ---------- */
-NODES.forEach(n=>{
-  const slim = n.h < 12 ? 3 : 6.4;
-  const shape = gNode.append('path').attr('class','chartEl node').attr('data-chain',n.chain)
-    .attr('data-thin', n.thin ? 1 : 0)
-    .attr('d', ()=>{ const s=slim/2,x=n.x,y0=n.y0,y1=n.y1;
-      return `M ${x-s},${y0} h ${slim} a 2.2,2.2 0 0 1 0,${Math.min(4.4,(y1-y0))} L ${x+s},${y1} h -${slim} a 2.2,2.2 0 0 0 0,-${Math.min(4.4,(y1-y0))} Z`; })
-    .attr('fill',n.color).attr('opacity',0.96)
-    .attr('stroke', n.thin ? 'rgba(0,0,0,0)' : 'rgba(20,16,8,.22)')
-    .attr('stroke-width', n.thin ? 9 : 0.5)
-    .style('animation',`popIn .6s ease both`).style('animation-delay',`${Math.round((n.x-100)*0.34+240)}ms`);
-  shape.on('pointerover',()=>showTip(tipNode(n)))
-       .on('pointermove',moveTip).on('pointerout',hideTip);
-});
-
-/* ---------- ПОДПИСИ ВНУТРИ ПОТОКОВ (белые) ---------- */
-function streamLabel(n){
-  if(n.h<19||!n.name||n.id==='kpss') return;
-  const lines = n.h>=34 ? 2 : 1;
-  const g=gLbl.append('text').attr('class','chartEl lbl').attr('data-chain',n.chain)
-    .attr('x',n.x+13).attr('y',n.cy).attr('fill','#ffffff')
-    .attr('pointer-events','none')
-    .style('animation','fadeLbl .8s ease both')
-    .style('animation-delay',`${Math.round((n.x-100)*0.34+430)}ms`);
-  if(lines===2){
-    g.append('tspan').attr('x',n.x+13).attr('dy','-0.28em').attr('font-size',12.5).attr('font-weight','bold').text(n.name);
-    g.append('tspan').attr('x',n.x+13).attr('dy','1.25em').attr('font-size',11.5).attr('opacity',0.92).text(fmt(n.pct)+'%');
-    g.attr('text-anchor','start');
-  } else {
-    g.attr('dy','0.34em').attr('font-size',10.8).attr('font-weight','bold')
-     .text(`${n.name} · ${fmt(n.pct)}%`);
-  }
-  /* мягкая тень под белым текстом */
-  g.append('title').text('');
-  g.style('text-shadow','0 0 3px rgba(0,0,0,.35)');
-}
-NODES.forEach(streamLabel);
-/* КПСС — отдельная подпись внутри блока */
-gLbl.append('text').attr('class','chartEl lbl').attr('data-chain','cprf')
-  .attr('x',N.kpss.x+14).attr('y',N.kpss.cy).attr('dy','0.34em').attr('fill','#fff')
-  .attr('font-size',12).attr('font-weight','bold').text('КПСС');
-
-/* левые подписи сверх-мелких узлов 1993 */
-[['kedr93','Кедр — зелёные'],['dpr93','ДПР']].forEach(([id,txt])=>{
-  const n=N[id];
-  gLbl.append('text').attr('class','chartEl lbl').attr('data-chain',n.chain)
-    .attr('x',n.x-9).attr('y',n.cy).attr('dy','0.34em').attr('text-anchor','end')
-    .attr('font-size',9.8).attr('fill','#5a5142').text(txt);
-});
-/* правые подписи у края-2026 для тонких нитей */
-[['nl26','Новые люди · 5,3%'],['yab26','Яблоко · 1,3%'],['kr26','Коммунисты России · 1,3%'],
- ['rpss26','Партия пенсионеров · 2,5%'],['zel26','Зелёные/ЗА · 1,1%']].forEach(([id,txt])=>{
-  const n=N[id];
-  gLbl.append('text').attr('class','chartEl lbl').attr('data-chain',n.chain)
-    .attr('x',n.x+12).attr('y',n.cy).attr('dy','0.34em')
-    .attr('font-size',10.5).attr('font-weight','bold').attr('fill','#3f382d').text(txt);
-});
-
-/* ---------- НИЖНЯЯ ОСЬ СОБЫТИЙ ---------- */
-gTime.append('line').attr('x1',100).attr('x2',2310).attr('y1',798).attr('y2',798)
-  .attr('stroke','#a99f88').attr('stroke-width',1);
-const EVENTS=[
- [1991.9,'нояб. 1991: запрет КПСС; февр. 1993 — создание КПРФ','cprf',0],
- [2001.7,'дек. 2001: «Единство» + ОВР = «Единая Россия»','er',1],
- [2005.0,'2005: барьер 7%, округа отменены (с 2007)',null,0],
- [2006.7,'окт. 2006: «Родина» + «Партия жизни» + ПРП = СР','srzh',1],
- [2012.4,'2012: регистрация партий упрощена',null,0],
- [2014.4,'2014: со следующих выборов барьер 5%, округа вернулись',null,1],
- [2018.4,'2018: ГП → «Партия Роста»','sps',0],
- [2020.6,'2020: трёхдневное голосование',null,1],
- [2021.3,'фев. 2021: СР + Патриоты + «За правду» = СРЗП','srzh',0],
- [2024.5,'2024: «Партия Роста» → «Новые люди»','nl',1]
-];
-EVENTS.forEach(([yr,txt,chain,row])=>{
-  const X=pxYear(yr), y = row? 854:828;
-  const el=gTime.append('g').attr('class','chartEl').attr('data-chain',chain||'none');
-  el.append('circle').attr('cx',X).attr('cy',798).attr('r',3)
-    .attr('fill','#f4f1ea').attr('stroke','#7a7263').attr('stroke-width',1.4);
-  el.append('line').attr('x1',X).attr('x2',X).attr('y1',798).attr('y2',y-12)
-    .attr('stroke','#c2b9a3').attr('stroke-width',1).attr('stroke-dasharray','2 3');
-  el.append('text').attr('x',X+7).attr('y',y).attr('font-size',11).attr('fill','#6b6355')
-    .text(txt);
-});
-
-/* ---------- АНИМАЦИИ ---------- */
-const styleEl=document.createElement('style');
-styleEl.textContent=`
-@keyframes flowIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:.94}}
-@keyframes popIn{from{opacity:0;transform:translateY(5px)}to{opacity:.96;transform:none}}
-@keyframes fadeLbl{from{opacity:0}to{opacity:1}}
-`;
-document.head.appendChild(styleEl);
-
-/* ---------- ТУЛТИП ---------- */
-function tipNode(n){
-  const yr = n.year===1991 ? 'до 1993' : `Выборы ${n.year}${n.year===2026?' (экстраполяция)':''}`;
-  const res = n.pct==null ? 'исторический исток'
-    : `Результат: <b>${fmt(n.pct)}% голосов</b>${n.pct<5?' · ниже барьера':''}`;
-  return html(n.color,n.name,yr,res,n.note);
-}
-function tipLink(l){
-  const a=l.src.name, b=l.dst?l.dst.name:'…';
-  const res = l.dst ? `Поток: <b>${fmt(l.dst.pct)}%</b> в ${l.dst.year} г.` : 'Поток затухает';
-  return html(l.src.color,`${a} → ${b}`,'переход избирателей',res,l.note||'');
-}
-function html(color,title,sub,res,note){
-  return `<div class="th"><span class="tsw" style="background:${color}"></span><span>${title}</span></div>
-    <div class="ty">${sub}</div><div class="tr">${res}</div>
-    ${note?`<div class="tn">${note}</div>`:''}`;
-}
-function showTip(h){ tip.innerHTML=h; tip.classList.add('show'); }
-function moveTip(e){
-  const pad=14, w=tip.offsetWidth, h=tip.offsetHeight;
-  let X=e.clientX+pad, Y=e.clientY+pad;
-  if(X+w>innerWidth-8) X=e.clientX-w-pad;
-  if(Y+h>innerHeight-8) Y=e.clientY-h-pad;
-  tip.style.left=X+'px'; tip.style.top=Y+'px';
-}
-function hideTip(){ tip.classList.remove('show'); }
-
-/* ---------- ПОДСВЕТКА ЦЕПОЧЕК ---------- */
-const chainsOf = el => (el.closest('[data-chain]')?.dataset.chain||'').split(' ').filter(Boolean);
-let pinned=null;
-function applyHL(chains){
-  const set = chains && chains.length? new Set(chains):null;
-  document.querySelectorAll('#map [data-chain]').forEach(el=>{
-    const own=el.dataset.chain.split(' ');
-    const hit = set && own.some(c=>set.has(c)&&c!=='none');
-    el.classList.toggle('dim', !!set && !hit);
-    el.classList.toggle('lit', !!hit);
-    const thin = el.dataset.thin==='1' || (el.tagName==='path' && !el.dataset.thin && +((el.getAttribute('d').match(/Z/)||[''])[0]!==''));
-    el.classList.toggle('litThin', !!hit && (el.dataset.thin==='1' || el.classList.contains('flow') && el.getBBox && safeThin(el)));
-    el.classList.toggle('dimLbl', !!set && !hit && el.classList.contains('lbl'));
-  });
-  document.querySelectorAll('#legend .chip').forEach(ch=>{
-    const own=ch.dataset.chains.split(' ');
-    ch.classList.toggle('on', !!set && own.some(c=>set.has(c)));
-  });
-}
-function safeThin(el){
-  try{ const b=el.getBBox(); return Math.min(b.width,b.height)<10; }catch(e){ return false; }
-}
-svg.on('pointerover', e=>{
-  const ch=chainsOf(e.target); if(ch.length && ch[0]!=='none' && !pinned) applyHL(ch);
-});
-svg.on('pointerout', ()=>{ if(!pinned) applyHL(null); });
-svg.on('click', e=>{
-  const ch=chainsOf(e.target);
-  if(ch.length&&ch[0]!=='none'){ pinned = JSON.stringify(ch)===JSON.stringify(pinned)?null:ch; applyHL(pinned); }
-  else { pinned=null; applyHL(null); }
-});
-document.getElementById('resetBtn').addEventListener('click',()=>{ pinned=null; applyHL(null); });
-
-/* ---------- ЛЕГЕНДА ---------- */
-const LEGEND=[
- ['er','Партии власти',C.power,'ПРЕС · НДР · Единство · ОВР · Единая Россия'],
- ['cprf','КПРФ',C.cprf,'КПСС → КПРФ'],
- ['kr rkrp','Альтернативные левые',C.altLeft,'РКРП · Коммунисты России'],
- ['srzh','Социалисты / левоцентры',C.socs,'Родина · Партия жизни · СР · СРЗП · Патриоты'],
- ['pens','Партия пенсионеров',C.pens,'РПП · РППСС'],
- ['apr','Аграрии (АПР)',C.agr,''],
- ['zh','Женщины России',C.women,''],
- ['yab','Яблоко',C.yab,''],
- ['sps','Правые / демкоалиции',C.right,'Выбор России · ДВР · ДПР · СПС · Правое дело · Партия Роста · ГП · ПАРНАС'],
- ['nl','Новые люди',C.fresh,''],
- ['ldpr','ЛДПР',C.ldpr,''],
- ['green','Зелёные',C.green,'Кедр · ЭП «Зелёные» · Зелёная альтернатива']
-];
-const leg=document.getElementById('legend');
-LEGEND.forEach(([chains,label,color,sub])=>{
-  const b=document.createElement('button');
-  b.className='chip'; b.dataset.chains=chains;
-  b.innerHTML=`<span class="sw" style="background:${color}"></span><span><b>${label}</b>${sub?`<span class="text-[#6b6355]"> · ${sub}</span>`:''}</span>`;
-  b.addEventListener('pointerenter',()=>{ if(!pinned) applyHL(chains.split(' ')); });
-  b.addEventListener('pointerleave',()=>{ if(!pinned) applyHL(null); });
-  b.addEventListener('click',()=>{ const c=chains.split(' ');
-    pinned = JSON.stringify(c)===JSON.stringify(pinned)?null:c; applyHL(pinned); });
-  leg.appendChild(b);
-});
-
-lucide.createIcons();
-</script>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>
