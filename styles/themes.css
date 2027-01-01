@@ -1,0 +1,32 @@
+/* themes.css — светлая тема «Бумажный постер UsefulCharts» и тёмная тема. */
+
+:root[data-theme='light'],
+:root {
+  --paper: #F4F1EA;
+  --paper-2: #EFE9DB;
+  --sheet: #FAF7F0;
+  --ink: #2B2620;
+  --ink-2: #6B6355;
+  --accent: #A83226;
+  --line: #CFC7B4;
+  --track-empty: #D8D0BE;
+  --chip-bg: #FAF7F0;
+  --tooltip-bg: #FFFDF6;
+  --shadow: 0 18px 40px -18px rgba(60, 48, 20, .35);
+  --halo: #F4F1EA;
+}
+
+:root[data-theme='dark'] {
+  --paper: #1A1815;
+  --paper-2: #211E19;
+  --sheet: #242019;
+  --ink: #E8E2D2;
+  --ink-2: #A89F8C;
+  --accent: #E06A5A;
+  --line: #4A4436;
+  --track-empty: #3A352A;
+  --chip-bg: #2A251D;
+  --tooltip-bg: #2A251D;
+  --shadow: 0 18px 40px -18px rgba(0, 0, 0, .7);
+  --halo: #1A1815;
+}

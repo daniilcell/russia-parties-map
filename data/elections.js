@@ -1,0 +1,225 @@
+// Парламентские выборы России: Государственная дума I–IV созывов (1906–1912),
+// Учредительное собрание (1917), Государственная дума РФ I–IX созывов (1993–2026).
+//
+// results[].pct — процент голосов по федеральному списку (для 1906–1917 — доля мест,
+// т.к. итоги голосования по округам не сохранились в сопоставимом виде; см. pctBasis).
+// results[].seats — число мандатов. results[].place — место в парламенте (1 = первое).
+
+export const ELECTIONS = [
+  {
+    id: 'duma1', year: 1906, convocation: 'I Государственная дума', threshold: null, turnout: null, pctBasis: 'seats',
+    note: 'Первые выборы в Госдуму. Бойкот эсеров и РСДРП. Кадеты — крупнейшая фракция.',
+    results: [
+      { party: 'kadets', pct: 37.5, seats: 179, place: 1 },
+      { party: 'trudoviki', pct: 22.4, seats: 107, place: 2 },
+      { party: 'psr', pct: 7.1, seats: 34, place: 3 },
+      { party: 'rsdrp', pct: 3.8, seats: 18, place: 4 },
+      { party: 'octobrists', pct: 3.3, seats: 16, place: 5 },
+      { party: 'progressists', pct: 1.7, seats: 8, place: 6 },
+      { party: 'srn', pct: 0.0, seats: 0, place: 7 },
+    ],
+  },
+  {
+    id: 'duma2', year: 1907, convocation: 'II Государственная дума', threshold: null, turnout: null, pctBasis: 'seats',
+    note: 'Эсеры и РСДРП участвуют. Дума распущена через 3 месяца после «третьеиюньского переворота».',
+    results: [
+      { party: 'psr', pct: 7.1, seats: 37, place: 1 },
+      { party: 'trudoviki', pct: 20.1, seats: 104, place: 2 },
+      { party: 'kadets', pct: 18.9, seats: 98, place: 3 },
+      { party: 'rsdrp', pct: 12.5, seats: 65, place: 4 },
+      { party: 'octobrists', pct: 10.4, seats: 54, place: 5 },
+      { party: 'progressists', pct: 5.4, seats: 28, place: 6 },
+      { party: 'srn', pct: 2.7, seats: 14, place: 7 },
+    ],
+  },
+  {
+    id: 'duma3', year: 1907.9, convocation: 'III Государственная дума', threshold: null, turnout: null, pctBasis: 'seats',
+    note: 'Выборы по новому избирательному закону (3 июня 1907). Октябрьский союз — крупнейшая фракция.',
+    results: [
+      { party: 'octobrists', pct: 34.8, seats: 154, place: 1 },
+      { party: 'kadets', pct: 12.2, seats: 54, place: 2 },
+      { party: 'srn', pct: 11.3, seats: 50, place: 3 },
+      { party: 'psr', pct: 7.7, seats: 34, place: 4 },
+      { party: 'progressists', pct: 6.3, seats: 28, place: 5 },
+      { party: 'rsdrp', pct: 4.3, seats: 19, place: 6 },
+      { party: 'trudoviki', pct: 3.2, seats: 14, place: 7 },
+    ],
+  },
+  {
+    id: 'duma4', year: 1912, convocation: 'IV Государственная дума', threshold: null, turnout: null, pctBasis: 'seats',
+    note: 'Последняя дореволюционная Дума. Октябрьский союз сохраняет большинство.',
+    results: [
+      { party: 'octobrists', pct: 22.2, seats: 98, place: 1 },
+      { party: 'kadets', pct: 13.3, seats: 59, place: 2 },
+      { party: 'progressists', pct: 9.5, seats: 42, place: 3 },
+      { party: 'psr', pct: 8.4, seats: 37, place: 4 },
+      { party: 'rsdrp', pct: 3.2, seats: 14, place: 5 },
+      { party: 'trudoviki', pct: 3.2, seats: 14, place: 6 },
+      { party: 'srn', pct: 2.0, seats: 9, place: 7 },
+    ],
+  },
+  {
+    id: 'uchred', year: 1917.9, convocation: 'Учредительное собрание', threshold: null, turnout: null, pctBasis: 'votes',
+    note: 'Выборы ноября 1917 г. Эсеры — 40,4%, большевики — 23,9%. Собрание разогнано в январе 1918 г.',
+    results: [
+      { party: 'psr', pct: 40.4, seats: 299, place: 1 },
+      { party: 'bolsheviks', pct: 23.9, seats: 175, place: 2 },
+      { party: 'leftsr', pct: 5.0, seats: 39, place: 3 },
+      { party: 'kadets', pct: 4.7, seats: 17, place: 4 },
+      { party: 'mensheviks', pct: 2.3, seats: 18, place: 5 },
+      { party: 'trudoviki', pct: 1.5, seats: 6, place: 6 },
+    ],
+  },
+  {
+    id: 'duma93', year: 1993, convocation: 'I Государственная дума', threshold: 5, turnout: 54.8, pctBasis: 'votes',
+    note: 'Выборы по Конституции 1993 г. ЛДПР — первое место. «Выбор России» — ядро проправительственного блока.',
+    results: [
+      { party: 'ldpr', pct: 22.92, seats: 64, place: 1 },
+      { party: 'vr', pct: 15.51, seats: 76, place: 2 },
+      { party: 'cprf', pct: 12.40, seats: 42, place: 3 },
+      { party: 'women', pct: 8.13, seats: 23, place: 4 },
+      { party: 'apr', pct: 7.99, seats: 33, place: 5 },
+      { party: 'yabloko', pct: 7.86, seats: 27, place: 6 },
+      { party: 'pres', pct: 6.73, seats: 21, place: 7 },
+      { party: 'dpr', pct: 5.52, seats: 14, place: 8 },
+      { party: 'kedr', pct: 1.39, seats: 0, place: 9 },
+    ],
+  },
+  {
+    id: 'duma95', year: 1995, convocation: 'II Государственная дума', threshold: 5, turnout: 64.7, pctBasis: 'votes',
+    note: 'КПРФ — первое место. НДР — проправительственный блок Черномырдина. «Яблоко» — единственная демократическая партия, прошедшая во вторую Думу.',
+    results: [
+      { party: 'cprf', pct: 22.30, seats: 157, place: 1 },
+      { party: 'ldpr', pct: 11.18, seats: 51, place: 2 },
+      { party: 'ndr', pct: 10.13, seats: 55, place: 3 },
+      { party: 'yabloko', pct: 6.89, seats: 45, place: 4 },
+      { party: 'women', pct: 4.61, seats: 0, place: 5 },
+      { party: 'dvr', pct: 3.86, seats: 0, place: 6 },
+      { party: 'apr', pct: 3.78, seats: 0, place: 7 },
+      { party: 'dpr', pct: 2.57, seats: 0, place: 8 },
+      { party: 'kedr', pct: 1.39, seats: 0, place: 9 },
+    ],
+  },
+  {
+    id: 'duma99', year: 1999, convocation: 'III Государственная дума', threshold: 5, turnout: 61.9, pctBasis: 'votes',
+    note: 'КПРФ — первое место, но «Единство» + ОВР формируют проправительственную коалицию. СПС — правый блок Кириенко и Немцова.',
+    results: [
+      { party: 'cprf', pct: 24.29, seats: 113, place: 1 },
+      { party: 'edinstvo', pct: 23.32, seats: 73, place: 2 },
+      { party: 'ovr', pct: 13.33, seats: 66, place: 3 },
+      { party: 'sps', pct: 8.52, seats: 29, place: 4 },
+      { party: 'ldpr', pct: 5.98, seats: 17, place: 5 },
+      { party: 'yabloko', pct: 5.93, seats: 20, place: 6 },
+      { party: 'rkrp', pct: 1.88, seats: 0, place: 7 },
+      { party: 'women', pct: 2.04, seats: 0, place: 8 },
+    ],
+  },
+  {
+    id: 'duma03', year: 2003, convocation: 'IV Государственная дума', threshold: 5, turnout: 55.8, pctBasis: 'votes',
+    note: '«Единая Россия» — абсолютное большинство. СПС и «Яблоко» не проходят барьер 5%.',
+    results: [
+      { party: 'er', pct: 37.57, seats: 230, place: 1 },
+      { party: 'cprf', pct: 12.61, seats: 52, place: 2 },
+      { party: 'ldpr', pct: 11.45, seats: 36, place: 3 },
+      { party: 'rodina', pct: 9.02, seats: 37, place: 4 },
+      { party: 'yabloko', pct: 4.30, seats: 0, place: 5 },
+      { party: 'sps', pct: 3.97, seats: 0, place: 6 },
+      { party: 'apr', pct: 3.64, seats: 0, place: 7 },
+      { party: 'pens', pct: 3.09, seats: 0, place: 8 },
+      { party: 'partiazhizni', pct: 1.90, seats: 0, place: 9 },
+    ],
+  },
+  {
+    id: 'duma07', year: 2007, convocation: 'V Государственная дума', threshold: 7, turnout: 63.7, pctBasis: 'votes',
+    note: 'Барьер повышен до 7%, одномандатные округа отменены. «Единая Россия» — 64,3%, конституционное большинство.',
+    results: [
+      { party: 'er', pct: 64.30, seats: 315, place: 1 },
+      { party: 'cprf', pct: 11.57, seats: 57, place: 2 },
+      { party: 'ldpr', pct: 8.14, seats: 40, place: 3 },
+      { party: 'sr', pct: 7.74, seats: 38, place: 4 },
+      { party: 'yabloko', pct: 1.59, seats: 0, place: 5 },
+      { party: 'sps', pct: 0.96, seats: 0, place: 6 },
+    ],
+  },
+  {
+    id: 'duma11', year: 2011, convocation: 'VI Государственная дума', threshold: 7, turnout: 60.2, pctBasis: 'votes',
+    note: '«Единая Россия» теряет конституционное большинство (49,3%). Протестные выборы.',
+    results: [
+      { party: 'er', pct: 49.32, seats: 238, place: 1 },
+      { party: 'cprf', pct: 19.19, seats: 92, place: 2 },
+      { party: 'sr', pct: 13.24, seats: 64, place: 3 },
+      { party: 'ldpr', pct: 11.67, seats: 56, place: 4 },
+      { party: 'yabloko', pct: 3.43, seats: 0, place: 5 },
+      { party: 'patrioty', pct: 0.97, seats: 0, place: 6 },
+      { party: 'pravoedelo', pct: 0.60, seats: 0, place: 7 },
+    ],
+  },
+  {
+    id: 'duma16', year: 2016, convocation: 'VII Государственная дума', threshold: 5, turnout: 47.9, pctBasis: 'votes',
+    note: 'Возврат смешанной системы. «Единая Россия» — 54,2% и конституционное большинство по округам.',
+    results: [
+      { party: 'er', pct: 54.20, seats: 343, place: 1 },
+      { party: 'cprf', pct: 13.34, seats: 42, place: 2 },
+      { party: 'ldpr', pct: 13.14, seats: 39, place: 3 },
+      { party: 'sr', pct: 6.22, seats: 23, place: 4 },
+      { party: 'kr', pct: 2.27, seats: 0, place: 5 },
+      { party: 'yabloko', pct: 1.99, seats: 0, place: 6 },
+      { party: 'pens', pct: 1.74, seats: 0, place: 7 },
+      { party: 'partiarosta', pct: 1.29, seats: 0, place: 8 },
+      { party: 'green', pct: 0.76, seats: 0, place: 9 },
+      { party: 'parnas', pct: 0.73, seats: 0, place: 10 },
+      { party: 'patrioty', pct: 0.59, seats: 0, place: 11 },
+      { party: 'gp', pct: 0.22, seats: 1, place: 12 },
+    ],
+  },
+  {
+    id: 'duma21', year: 2021, convocation: 'VIII Государственная дума', threshold: 5, turnout: 51.7, pctBasis: 'votes',
+    note: '«Единая Россия» — 49,8%. Дебют «Новых людей» (5,3%). СРЗП — слияние СР, «Патриотов» и «За правду».',
+    results: [
+      { party: 'er', pct: 49.82, seats: 324, place: 1 },
+      { party: 'cprf', pct: 18.93, seats: 57, place: 2 },
+      { party: 'ldpr', pct: 7.55, seats: 21, place: 3 },
+      { party: 'sr', pct: 7.46, seats: 27, place: 4 },
+      { party: 'novye', pct: 5.32, seats: 13, place: 5 },
+      { party: 'pens', pct: 2.45, seats: 0, place: 6 },
+      { party: 'yabloko', pct: 1.34, seats: 0, place: 7 },
+      { party: 'kr', pct: 1.27, seats: 0, place: 8 },
+      { party: 'green', pct: 1.10, seats: 0, place: 9 },
+      { party: 'partiarosta', pct: 0.52, seats: 0, place: 10 },
+    ],
+  },
+  {
+    id: 'duma26', year: 2026, convocation: 'IX Государственная дума (прогноз)', threshold: 5, turnout: null, pctBasis: 'votes',
+    note: 'Экстраполяция итогов 2021 г. при стабильной ширине полос. Реальные выборы — в сентябре 2026 г.',
+    results: [
+      { party: 'er', pct: 49.82, seats: 324, place: 1 },
+      { party: 'cprf', pct: 18.93, seats: 57, place: 2 },
+      { party: 'ldpr', pct: 7.55, seats: 21, place: 3 },
+      { party: 'sr', pct: 7.46, seats: 27, place: 4 },
+      { party: 'novye', pct: 5.32, seats: 13, place: 5 },
+      { party: 'pens', pct: 2.45, seats: 0, place: 6 },
+      { party: 'yabloko', pct: 1.34, seats: 0, place: 7 },
+      { party: 'kr', pct: 1.27, seats: 0, place: 8 },
+      { party: 'green', pct: 1.10, seats: 0, place: 9 },
+    ],
+  },
+];
+
+// Правящие партии и коалиции: полосы выше линии власти.
+// parties — id партий, идущих параллельно над линией (коалиция).
+export const GOVERNMENT = [
+  { from: 1906, to: 1917.2, parties: ['octobrists'], note: 'Октябрьский союз — проправительственное большинство III–IV Думы.' },
+  { from: 1917.2, to: 1917.85, parties: ['kadets', 'progressists'], note: 'Временное правительство: кадеты и прогрессисты.' },
+  { from: 1917.85, to: 1925, parties: ['bolsheviks'], note: 'РСДРП(б) → РКП(б): большевики у власти.' },
+  { from: 1925, to: 1952, parties: ['vkp'], note: 'ВКП(б) — монопольная правящая партия.' },
+  { from: 1952, to: 1991.7, parties: ['kpss'], note: 'КПСС — монопольная правящая партия.' },
+  { from: 1993, to: 1995, parties: ['vr', 'pres'], note: 'Проправительственный блок: «Выбор России» + ПРЕС.' },
+  { from: 1995, to: 1999, parties: ['ndr'], note: 'НДР Черномырдина — партия власти.' },
+  { from: 1999, to: 2001, parties: ['edinstvo', 'ovr'], note: 'Коалиция «Единство» + ОВР.' },
+  { from: 2001, to: 2028, parties: ['er'], note: '«Единая Россия» — партия власти.' },
+];
+
+// Периоды без абсолютного большинства у правящей силы (штриховка на карте).
+export const SHADED_ZONES = [
+  { from: 1993, to: 2003, note: 'Нет абсолютного большинства: коалиции и «пакетные соглашения» (1993–2003).' },
+];

@@ -1,0 +1,88 @@
+/* components.css — карточки партий, кружки выборов, тултипы, миникарта, досье. */
+
+/* --- SVG-элементы карты --- */
+.band-fill { stroke: var(--halo); stroke-width: 2.5px; stroke-linejoin: round; }
+.party-band { cursor: pointer; transition: opacity .3s ease; }
+.party-band.dim { opacity: .1; }
+.party-band.lit .band-fill { filter: brightness(1.12) saturate(1.1); }
+.badge.dim { opacity: .1; }
+.badge { cursor: pointer; }
+.badge circle { transition: filter .15s ease; }
+.badge:hover circle { filter: drop-shadow(0 0 3px rgba(0, 0, 0, .5)); }
+.badge-text { font-size: 8.5px; font-weight: 700; fill: var(--ink); font-variant-numeric: tabular-nums; }
+.badge-text.thin { font-size: 6px; }
+.band-label { font-size: 11px; font-weight: 600; fill: var(--ink); }
+.ban-mark { font-size: 14px; font-weight: 700; fill: var(--accent); }
+.gov-line-el { stroke: var(--ink); stroke-width: 2.5; }
+.gov-label, .opp-label { font-size: 11px; font-weight: 800; letter-spacing: .18em; fill: var(--ink); }
+.election-line { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 5; opacity: .45; }
+.election-marker { cursor: pointer; }
+.election-chip { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
+.election-chip-text { font-size: 10px; font-weight: 700; fill: var(--ink); }
+.axis-label { font-size: 11px; fill: var(--ink-2); }
+.era-label { font-size: 11px; font-weight: 700; fill: var(--ink); }
+.shade-label { font-size: 10px; font-style: italic; fill: var(--accent); }
+.track-label { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; fill: var(--ink-2); }
+.ruler { cursor: pointer; }
+.ruler-label { font-size: 10px; font-weight: 600; }
+
+/* --- Тултип --- */
+#tip {
+  position: fixed; z-index: 60; pointer-events: none; opacity: 0; transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+  background: var(--tooltip-bg); border: 1px solid var(--ink);
+  box-shadow: 4px 4px 0 rgba(43, 38, 32, .22);
+  padding: 10px 12px; max-width: 300px; border-radius: 2px; color: var(--ink);
+}
+#tip.show { opacity: 1; transform: translateY(0); }
+#tip .th { display: flex; align-items: center; gap: 6px; font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 15px; }
+#tip .ty { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-top: 2px; }
+#tip .tr { font-size: 13px; margin-top: 4px; }
+#tip .tn { font-size: 12px; color: var(--ink-2); margin-top: 4px; line-height: 1.4; border-top: 1px dashed var(--line); padding-top: 4px; }
+
+/* --- Цветные квадратики --- */
+.sw { width: 12px; height: 12px; flex: 0 0 12px; display: inline-block; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18); }
+.sw.big { width: 22px; height: 22px; flex-basis: 22px; }
+
+/* --- Боковая панель досье (Drawer) --- */
+#drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 92vw); z-index: 50;
+  background: var(--sheet); border-left: 2px solid var(--ink);
+  box-shadow: -18px 0 40px -18px rgba(60, 48, 20, .4);
+  transform: translateX(105%); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+  display: flex; flex-direction: column;
+}
+#drawer.open { transform: translateX(0); }
+.drawer-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--line);
+}
+.drawer-head .kicker { margin: 0; }
+#drawer-close { border: 1px solid var(--line); background: var(--chip-bg); color: var(--ink); width: 32px; height: 32px; cursor: pointer; font-size: 16px; }
+#drawer-body { overflow-y: auto; padding: 18px; }
+.dossier-head { display: flex; gap: 12px; align-items: flex-start; }
+.dossier-head h3 { font-family: 'Playfair Display', Georgia, serif; margin: 0; font-size: 20px; line-height: 1.2; }
+.dossier-meta { font-size: 12px; color: var(--ink-2); margin-top: 4px; text-transform: uppercase; letter-spacing: .08em; }
+.dossier-desc { font-size: 14px; line-height: 1.6; margin: 14px 0; }
+#drawer-body h4 { font-family: 'Playfair Display', Georgia, serif; font-size: 14px; margin: 18px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.leaders { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+.leaders span { color: var(--ink-2); }
+.elections-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.elections-table th, .elections-table td { text-align: left; padding: 5px 6px; border-bottom: 1px dashed var(--line); }
+.elections-table th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.link-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--chip-bg); color: var(--ink);
+  padding: 5px 8px; font-size: 12px; cursor: pointer; border-radius: 2px;
+}
+.link-chip:hover { border-color: var(--ink); }
+.dossier-actions { display: flex; gap: 8px; margin-top: 18px; }
+
+/* --- Панель сравнения --- */
+#compare-tray {
+  display: none; margin-top: 12px; border: 1px solid var(--line);
+  background: var(--sheet); padding: 12px 14px;
+}
+#compare-tray.show { display: block; }
+.compare-head { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 13px; font-weight: 700; align-items: center; }
